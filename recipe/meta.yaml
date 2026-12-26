@@ -1,5 +1,5 @@
 {% set name = "stac-geoparquet" %}
-{% set version = "0.7.0" %}
+{% set version = "0.9.1" %}
 
 package:
   name: {{ name|lower }}
@@ -7,34 +7,32 @@ package:
 
 source:
   url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/stac_geoparquet-{{ version }}.tar.gz
-  sha256: e32ab2f02254cf2b07b1a6e59e97c38ba898ed778953c633fc0816a00323b863
+  sha256: a4189ed28ccc936c6007ced83b3ff196a6306fcf037ba606ac6ff7a51e6edfb0
 
 build:
   noarch: python
   script: {{ PYTHON }} -m pip install . -vv
   number: 0
-  entry_points:
-    - pc-geoparquet = stac_geoparquet.cli:main
 
 requirements:
   host:
     - pip
-    - python >=3.8
-    - hatchling
-    - hatch-vcs
+    - python {{ python_min }}
+    - hatchling >=1.22.2
+    - hatch-vcs >=0.3.0
   run:
     - ciso8601
-    - deltalake
     - geopandas
     - packaging
-    - pandas
-    - pyarrow >=16
+    # to_item_collection fails with pandas 3.1, see stac-utils/stac-geoparquet#216
+    - pandas <3.1
+    - psutil >=7.0.0
+    - pyarrow >=16,!=19.0.0
     - pyproj
     - pystac
-    - python >=3.8
+    - python >={{ python_min }}
     - shapely
-    - orjson
-    - typing-extensions
+    - types-psutil >=7.0.0.20250601
 
 test:
   imports:
@@ -43,6 +41,7 @@ test:
     - pip check
   requires:
     - pip
+    - python {{ python_min }}
 
 about:
   home: https://pypi.org/project/stac-geoparquet/
